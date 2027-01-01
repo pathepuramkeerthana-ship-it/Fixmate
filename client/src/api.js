@@ -1,3 +1,5 @@
-// Automatically uses "localhost" on your PC and your Wi-Fi IP on your phone
+// Uses VITE_API_URL when deployed (Vercel -> Render).
+// Locally, automatically uses "localhost" on PC or your Wi-Fi IP on phone.
 const host = window.location.hostname;
-export const API_URL = `http://${host}:5000/api`;
+export const API_URL =
+  import.meta.env.VITE_API_URL || `http://${host}:5000/api`;
