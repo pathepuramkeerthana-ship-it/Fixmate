@@ -146,6 +146,13 @@ Internship_task/
 │   ├── package.json
 │   ├── seed.js
 │   └── server.js
+├── docs/
+│   └── screenshots/                # Code0 (CodeZero) session screenshots
+│       ├── code0-task1-booking-lifecycle.jpg
+│       ├── code0-task2-auth-security.jpg
+│       ├── code0-task3-cors-fix.jpg
+│       ├── code0-task4-review-integrity.jpg
+│       └── code0-task5-auth-booking-ux.jpg
 ├── .gitignore
 └── README.md
 ```
@@ -292,7 +299,13 @@ Explore the full live application directly here:
 4. **Fulfill as Provider (`/login` → `/dashboard`):** Log in as `ravi@fixmate.demo` / `provider123`, then move the booking through **`Accepted` → `In Progress` → `Completed`**.
 5. **Review & Admin Overview:** Log back in as the customer to submit a **1–5 star review** (updates Ravi's rating pill live!), then log in as `admin@fixmate.demo` / `admin123` to manage services, users, bookings, and reviews.
 
-*(Optional: Add UI screenshots inside a `screenshots/` folder and embed them here with Markdown image links.)*
+### Code0 (CodeZero) Screenshots
+All 5 captured Code0 session screenshots are stored in [`docs/screenshots/`](./docs/screenshots/) and embedded below alongside their matching tasks in **Section 9**:
+- [`code0-task1-booking-lifecycle.jpg`](./docs/screenshots/code0-task1-booking-lifecycle.jpg) — Booking status lifecycle & edge-case analysis
+- [`code0-task2-auth-security.jpg`](./docs/screenshots/code0-task2-auth-security.jpg) — Authentication & RBAC security audit summary
+- [`code0-task3-cors-fix.jpg`](./docs/screenshots/code0-task3-cors-fix.jpg) — Production CORS restriction fix & push
+- [`code0-task4-review-integrity.jpg`](./docs/screenshots/code0-task4-review-integrity.jpg) — Review integrity & duplicate prevention analysis
+- [`code0-task5-auth-booking-ux.jpg`](./docs/screenshots/code0-task5-auth-booking-ux.jpg) — Auth persistence & provider availability UX review
 
 ---
 
@@ -311,25 +324,35 @@ Rather than blindly accepting AI output, I **independently verified** every anal
 - **What I independently verified:** Traced `DELETE /api/bookings/:id` line by line to confirm customer cancellation is blocked once status leaves `Pending`, and confirmed `PUT /api/bookings/:id/status` lacked transition validation.
 - **Final outcome:** Added an `allowedTransitions` map in `server/routes/bookingRoutes.js` so invalid jumps and edits to `Completed`, `Rejected`, or `Cancelled` bookings are rejected with `400`.
 
+![Code0 Task 1 - Booking Lifecycle & Status Edge Cases](./docs/screenshots/code0-task1-booking-lifecycle.jpg)
+
 ### Task 2: Authentication & Role-Based Security Audit (`server/middleware/authMiddleware.js`, `server/routes/authRoutes.js`)
 - **How Code0 helped:** Walked through JWT verification (`protect`), role checks (`authorizeRoles`), `bcryptjs` hashing, and registration role restrictions to verify a customer could never register as an `admin`.
 - **What I independently verified:** Tested live `GET /api/auth/me`, `GET /api/admin/overview`, and `POST /api/reviews` without a token — all returned **`401`**. Verified `formatUser()` never exposes password hashes and `/register` rejects `"admin"` with `400`.
 - **Final outcome:** Confirmed authentication and RBAC logic had no privilege-escalation gaps.
+
+![Code0 Task 2 - Authentication & RBAC Security Audit](./docs/screenshots/code0-task2-auth-security.jpg)
 
 ### Task 3: Production CORS Restriction (`server/server.js`)
 - **How Code0 helped:** Replaced open `app.use(cors())` with an explicit origin allowlist (`process.env.CLIENT_URL` + `http://localhost:5173`) while permitting no-origin requests (`curl`, mobile clients, UptimeRobot) — commit `1cd1fa4`.
 - **What I independently verified:** Tested the live Render API with `curl` after auto-redeploy and **caught a real production bug** — requests with `Origin: https://fixmate-liard.vercel.app` returned **`500 Internal Server Error`** because exact string matching failed against a trailing-slash/protocol mismatch and threw an unhandled error.
 - **Final outcome:** Updated `server/server.js` to normalize origins (trim + strip trailing slashes), allow `https://fixmate-liard.vercel.app` cleanly, and return `callback(null, false)` instead of throwing `500`. Re-verified live: Vercel origin now returns `200 OK` with `access-control-allow-origin: https://fixmate-liard.vercel.app`, while unknown origins receive no CORS allow header.
 
+![Code0 Task 3 - Production CORS Restriction](./docs/screenshots/code0-task3-cors-fix.jpg)
+
 ### Task 4: Review Integrity & Provider Rating Calculation (`server/models/Review.js`, `server/routes/reviewRoutes.js`, `server/routes/providerRoutes.js`)
 - **How Code0 helped:** Documented the 5 defense layers preventing fake or duplicate reviews (frontend gating, `Completed` status check, ownership check, API duplicate lookup, and MongoDB `unique: true` constraint) and suggested 4 valid/invalid test cases.
 - **What I independently verified:** Verified unauthenticated `POST /api/reviews` returns `401`, checked public `/api/providers` and `/api/reviews` responses, and confirmed `CustomerDashboard.jsx` renders **Leave a Review** only when `booking.status === "Completed" && !existingReview`.
 - **Final outcome:** Confirmed duplicate protection and live rating aggregation (`averageRating` rounded to 1 decimal, `reviewCount`) work accurately.
 
+![Code0 Task 4 - Review Integrity & Provider Rating Analysis](./docs/screenshots/code0-task4-review-integrity.jpg)
+
 ### Task 5: Frontend Auth Persistence & Booking UX (`client/src/context/AuthContext.jsx`, `client/src/pages/BookService.jsx`)
 - **How Code0 helped:** Explained how `localStorage` (`fixmate_token`, `fixmate_user`) preserves sessions across refreshes and identified that `User.isAvailable` was returned by the API but never displayed in the booking form.
 - **What I independently verified:** Confirmed `isAvailable` exists on `User.js`, reviewed the minimal edit in `BookService.jsx`, and verified `npm run build` passed with zero errors.
 - **Final outcome:** Added a live availability indicator (`🟢` / `🔴`) beside each provider's name in `BookService.jsx` (commit `5c5ac86`).
+
+![Code0 Task 5 - Frontend Auth Persistence & Booking UX](./docs/screenshots/code0-task5-auth-booking-ux.jpg)
 
 ---
 
