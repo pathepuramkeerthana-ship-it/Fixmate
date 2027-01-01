@@ -170,7 +170,7 @@ function BookService() {
                         >
                           <div>
                             <div className="provider-name">
-                              {provider.name}{" "}
+                              {provider.name} {provider.isAvailable ? "🟢" : "🔴"}
                               <span className="rating-pill">
                                 {provider.averageRating
                                   ? `★ ${provider.averageRating} (${provider.reviewCount})`
