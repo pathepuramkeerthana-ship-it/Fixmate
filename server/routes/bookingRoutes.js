@@ -127,6 +127,22 @@ router.put(
           .json({ message: "You can only update bookings assigned to you." });
       }
 
+      const allowedTransitions = {
+        Pending: ["Accepted", "Rejected"],
+        Accepted: ["In Progress", "Rejected"],
+        "In Progress": ["Completed"],
+        Completed: [],
+        Rejected: [],
+        Cancelled: [],
+      };
+
+      const nextAllowed = allowedTransitions[booking.status] || [];
+      if (!nextAllowed.includes(status)) {
+        return res.status(400).json({
+          message: `Cannot change status from "${booking.status}" to "${status}".`,
+        });
+      }
+
       booking.status = status;
       await booking.save();
 

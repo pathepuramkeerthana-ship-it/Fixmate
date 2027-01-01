@@ -14,20 +14,27 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const normalizeOrigin = (url) => (url ? url.trim().replace(/\/+$/, "") : "");
+
+const allowedOrigins = [
+  normalizeOrigin(process.env.CLIENT_URL),
+  "https://fixmate-liard.vercel.app",
+  "http://localhost:5173",
+].filter(Boolean);
+
 const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests with no origin (curl, mobile apps, Postman, etc.)
+    // Allow requests with no origin (curl, mobile apps, Postman, UptimeRobot)
     if (!origin) {
       return callback(null, true);
     }
 
-    const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"];
-
-    if (allowedOrigins.includes(origin)) {
+    if (allowedOrigins.includes(normalizeOrigin(origin))) {
       return callback(null, true);
     }
 
-    return callback(new Error("Not allowed by CORS"));
+    // Deny cleanly without throwing a 500 Internal Server Error
+    return callback(null, false);
   },
 };
 
